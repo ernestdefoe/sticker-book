@@ -36,7 +36,6 @@ use Flarum\Api\Resource\UserResource;
 use Flarum\Api\Schema;
 use Flarum\Extend;
 use Flarum\Foundation\Paths;
-use Flarum\Gdpr\Extend\UserData;
 use Flarum\Http\UrlGenerator;
 use Flarum\Post\Event\Posted;
 use Flarum\User\Event\Deleted;
@@ -129,6 +128,6 @@ return [
                 ->listen(\Flarum\Likes\Event\PostWasLiked::class, fn ($event) => resolve(EarnPacks::class)->liked($event->post, $event->user)),
         ])
         ->whenExtensionEnabled('flarum-gdpr', fn () => [
-            (new UserData())->addType(StickerData::class),
+            (new \Flarum\Gdpr\Extend\UserData())->addType(StickerData::class),
         ]),
 ];

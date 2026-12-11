@@ -66,6 +66,11 @@
         "flarum/phpstan": "^2.0",
         "flarum/testing": "^2.0"
     },
+    "suggest": {
+        "flarum/likes": "Members earn packs when their posts are liked",
+        "fof/badges": "Completing a set can award a badge",
+        "flarum/gdpr": "Sticker data in GDPR exports and erasure"
+    },
     "scripts": {
         "test": [
             "@test:integration"

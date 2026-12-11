@@ -2,6 +2,8 @@
 
 namespace ErnestDefoe\StickerBook\Api;
 
+use ErnestDefoe\StickerBook\Exception\StickerException;
+use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
@@ -12,9 +14,21 @@ use Illuminate\Contracts\Cache\Repository;
  */
 final class RateLimit
 {
-    public static function spend(string $key, int $perMinute, int $perDay): bool
+    public function __construct(private readonly Repository $cache)
     {
-        $cache = resolve(Repository::class);
+    }
+
+    /** Spends one of the member's allowance for this action, or refuses with "slow down". */
+    public function check(User $actor, string $what, int $perMinute, int $perDay): void
+    {
+        if (! $this->spend('ernestdefoe-sticker-book.rate.'.$what.'.'.$actor->id, $perMinute, $perDay)) {
+            throw new StickerException('sticker_slow_down', 429);
+        }
+    }
+
+    private function spend(string $key, int $perMinute, int $perDay): bool
+    {
+        $cache = $this->cache;
         $now = time();
         $day = (int) date('Ymd', $now);
         $minute = intdiv($now, 60);

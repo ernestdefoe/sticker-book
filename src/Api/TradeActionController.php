@@ -17,7 +17,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 class TradeActionController extends Endpoint
 {
-    public function __construct(private readonly Trades $trades, private readonly Catalog $catalog)
+    public function __construct(private readonly Trades $trades, private readonly Catalog $catalog, private readonly RateLimit $rateLimit, private readonly Presenter $presenter)
     {
     }
 
@@ -33,7 +33,7 @@ class TradeActionController extends Endpoint
         }
 
         $action = (string) Arr::get($request->getQueryParams(), 'action');
-        $this->limit($actor, 'trade-action', 20, 300);
+        $this->rateLimit->check($actor, 'trade-action', 20, 300);
         $trade = match ($action) {
             'accept' => $this->trades->accept($trade, $actor),
             'decline' => $trade->to_user_id === $actor->id ? $this->trades->close($trade, $actor) : throw new StickerException('sticker_trade_not_found', 404),
@@ -41,6 +41,6 @@ class TradeActionController extends Endpoint
             default => throw new StickerException('sticker_trade_not_found', 404),
         };
 
-        return TradesController::present($actor, [$trade], $this->catalog);
+        return TradesController::present($actor, [$trade], $this->catalog, $this->presenter);
     }
 }

@@ -12,7 +12,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /** POST /api/sticker-book/trades {to, give: [[id, n]], take: [[id, n]], message}: offer spares to another member. */
 class OfferController extends Endpoint
 {
-    public function __construct(private readonly Trades $trades, private readonly Catalog $catalog)
+    public function __construct(private readonly Trades $trades, private readonly Catalog $catalog, private readonly RateLimit $rateLimit, private readonly Presenter $presenter)
     {
     }
 
@@ -28,9 +28,9 @@ class OfferController extends Endpoint
         }
         $message = isset($body['message']) && is_string($body['message']) ? $body['message'] : null;
 
-        $this->limit($actor, 'offer', 6, 60);
+        $this->rateLimit->check($actor, 'offer', 6, 60);
         $trade = $this->trades->offer($actor, $to, $body['give'] ?? [], $body['take'] ?? [], $message);
 
-        return TradesController::present($actor, [$trade], $this->catalog);
+        return TradesController::present($actor, [$trade], $this->catalog, $this->presenter);
     }
 }

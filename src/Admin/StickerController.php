@@ -23,7 +23,12 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 class StickerController extends Endpoint
 {
-    public function __construct(private readonly Catalog $catalog, private readonly Art $art, private readonly StarterText $text)
+    public function __construct(
+        private readonly Catalog $catalog,
+        private readonly Art $art,
+        private readonly StarterText $text,
+        private readonly ArtValidator $validator,
+    )
     {
     }
 
@@ -70,7 +75,7 @@ class StickerController extends Endpoint
 
         $file = $request->getUploadedFiles()['art'] ?? null;
         if ($file && $file->getError() !== UPLOAD_ERR_NO_FILE) {
-            resolve(ArtValidator::class)->assertImageValid('art', $file);
+            $this->validator->assertImageValid('art', $file);
             $old = $sticker->image;
             $sticker->image = $this->art->store((string) $file->getStream()->getMetadata('uri'));
             $this->art->delete($old);

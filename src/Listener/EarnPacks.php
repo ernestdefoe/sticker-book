@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\StickerBook\Listener;
 
+use ErnestDefoe\StickerBook\Catalog;
 use ErnestDefoe\StickerBook\Collection;
 use ErnestDefoe\StickerBook\Packs;
 use ErnestDefoe\StickerBook\Settings;
@@ -25,6 +26,7 @@ class EarnPacks
         private readonly Packs $packs,
         private readonly Collection $collection,
         private readonly ConnectionInterface $db,
+        private readonly Catalog $catalog,
     ) {
     }
 
@@ -71,6 +73,6 @@ class EarnPacks
 
     private function collects(User $user): bool
     {
-        return $user->hasPermission(Settings::COLLECT) && (bool) resolve(\ErnestDefoe\StickerBook\Catalog::class)->liveStickers();
+        return $user->hasPermission(Settings::COLLECT) && (bool) $this->catalog->liveStickers();
     }
 }

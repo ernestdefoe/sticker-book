@@ -5,8 +5,10 @@ namespace ErnestDefoe\StickerBook;
 use Carbon\Carbon;
 use Flarum\Extension\ExtensionManager;
 use Flarum\User\User;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -20,6 +22,8 @@ class Collection
         private readonly ConnectionInterface $db,
         private readonly Catalog $catalog,
         private readonly ExtensionManager $extensions,
+        private readonly LoggerInterface $log,
+        private readonly Container $container,
     ) {
     }
 
@@ -147,10 +151,11 @@ class Collection
             try {
                 $badge = \FoF\Badges\Badge::query()->find($set['badgeId']);
                 if ($badge) {
-                    resolve(\FoF\Badges\BadgeAwarder::class)->award($user, $badge, \FoF\Badges\UserBadge::GRANTED_BY_SYSTEM);
+                    // From the container, not the constructor: FoF Badges is optional, so its class can't be type-hinted.
+                    $this->container->make(\FoF\Badges\BadgeAwarder::class)->award($user, $badge, \FoF\Badges\UserBadge::GRANTED_BY_SYSTEM);
                 }
             } catch (Throwable $e) {
-                resolve('log')->warning('[sticker-book] Could not award the badge for set '.$set['id'].': '.$e->getMessage());
+                $this->log->warning('[sticker-book] Could not award the badge for set '.$set['id'].': '.$e->getMessage());
             }
         }
     }

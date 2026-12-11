@@ -8,13 +8,17 @@ use Flarum\User\User;
 /** Members as the browser's store wants them: one compact row each. */
 final class Presenter
 {
+    public function __construct(private readonly SlugManager $slugs)
+    {
+    }
+
     /**
      * @param iterable<User> $users
      * @return list<array<string, mixed>>
      */
-    public static function users(iterable $users): array
+    public function users(iterable $users): array
     {
-        $slugger = resolve(SlugManager::class)->forResource(User::class);
+        $slugger = $this->slugs->forResource(User::class);
         $out = [];
         foreach ($users as $user) {
             $out[] = [
@@ -35,10 +39,10 @@ final class Presenter
      * @param list<int> $ids
      * @return list<array<string, mixed>>
      */
-    public static function visible(User $actor, array $ids): array
+    public function visible(User $actor, array $ids): array
     {
         $ids = array_values(array_unique(array_filter($ids)));
 
-        return $ids ? self::users(User::query()->whereVisibleTo($actor)->whereIn('id', $ids)->get()) : [];
+        return $ids ? $this->users(User::query()->whereVisibleTo($actor)->whereIn('id', $ids)->get()) : [];
     }
 }

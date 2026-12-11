@@ -15,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 class TradesController extends Endpoint
 {
-    public function __construct(private readonly Catalog $catalog)
+    public function __construct(private readonly Catalog $catalog, private readonly Presenter $presenter)
     {
     }
 
@@ -28,7 +28,7 @@ class TradesController extends Endpoint
         $pending = Trade::query()->where($mine)->where('status', Trade::PENDING)->orderByDesc('id')->limit(50)->get();
         $closed = Trade::query()->where($mine)->where('status', '<>', Trade::PENDING)->orderByDesc('id')->limit(20)->get();
 
-        return self::present($actor, $pending->concat($closed)->all(), $this->catalog);
+        return self::present($actor, $pending->concat($closed)->all(), $this->catalog, $this->presenter);
     }
 
     /**
@@ -38,7 +38,7 @@ class TradesController extends Endpoint
      * @param list<Trade> $trades
      * @return array<string, mixed>
      */
-    public static function present(User $actor, array $trades, Catalog $catalog): array
+    public static function present(User $actor, array $trades, Catalog $catalog, Presenter $presenter): array
     {
         $stickers = [];
         $users = [];
@@ -62,6 +62,6 @@ class TradesController extends Endpoint
             ];
         }
 
-        return ['trades' => $rows, 'stickers' => array_values(array_filter($stickers)), 'users' => Presenter::visible($actor, $users)];
+        return ['trades' => $rows, 'stickers' => array_values(array_filter($stickers)), 'users' => $presenter->visible($actor, $users)];
     }
 }

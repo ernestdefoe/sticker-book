@@ -41,6 +41,7 @@ class Art
         $silhouette = (clone $small)->brightness(-100)->contrast(100);
 
         $paths = [];
+
         try {
             foreach (['full' => $image, 'small' => $small, 'sil' => $silhouette] as $key => $copy) {
                 $paths[$key] = $this->put($copy);

@@ -5,12 +5,12 @@ namespace ErnestDefoe\StickerBook\Admin;
 use ErnestDefoe\StickerBook\Api\Endpoint;
 use ErnestDefoe\StickerBook\Catalog;
 use ErnestDefoe\StickerBook\Exception\StickerException;
-use ErnestDefoe\StickerBook\StarterText;
 use ErnestDefoe\StickerBook\Settings;
-use ErnestDefoe\StickerBook\Storage\Art;
-use ErnestDefoe\StickerBook\Storage\ArtValidator;
+use ErnestDefoe\StickerBook\StarterText;
 use ErnestDefoe\StickerBook\Sticker;
 use ErnestDefoe\StickerBook\StickerSet;
+use ErnestDefoe\StickerBook\Storage\Art;
+use ErnestDefoe\StickerBook\Storage\ArtValidator;
 use Flarum\User\User;
 use Illuminate\Support\Arr;
 use Psr\Http\Message\ServerRequestInterface;
@@ -28,8 +28,7 @@ class StickerController extends Endpoint
         private readonly Art $art,
         private readonly StarterText $text,
         private readonly ArtValidator $validator,
-    )
-    {
+    ) {
     }
 
     protected function run(ServerRequestInterface $request, User $actor): array

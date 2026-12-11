@@ -113,6 +113,7 @@ class Trades
 
         $failed = false;
         $completed = [];
+
         try {
             $completed = $this->db->transaction(function () use ($trade) {
                 $this->collection->lock([$trade->from_user_id, $trade->to_user_id]);

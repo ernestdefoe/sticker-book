@@ -8,9 +8,9 @@ use ErnestDefoe\StickerBook\Api\Endpoint;
 use ErnestDefoe\StickerBook\Catalog;
 use ErnestDefoe\StickerBook\Exception\StickerException;
 use ErnestDefoe\StickerBook\StarterText;
-use ErnestDefoe\StickerBook\Storage\Art;
 use ErnestDefoe\StickerBook\Sticker;
 use ErnestDefoe\StickerBook\StickerSet;
+use ErnestDefoe\StickerBook\Storage\Art;
 use Flarum\User\User;
 use Illuminate\Support\Arr;
 use Psr\Http\Message\ServerRequestInterface;
@@ -95,6 +95,7 @@ class SetController extends Endpoint
                 $set->$column = null;
                 continue;
             }
+
             try {
                 $set->$column = Carbon::parse((string) $value)->utc();
             } catch (InvalidFormatException) {

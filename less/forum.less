@@ -23,7 +23,7 @@
   .StickerPackButton-count {
     position: absolute;
     top: 2px;
-    right: 0;
+    inset-inline-end: 0;
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
@@ -54,7 +54,7 @@
   display: inline-block;
   min-width: 18px;
   height: 18px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 0 5px;
   border-radius: 9px;
   background: #e11d48 !important;
@@ -75,7 +75,7 @@
   .StickerFab {
     position: fixed;
     z-index: 900;
-    left: 14px;
+    inset-inline-start: 14px;
     bottom: calc(16px + env(safe-area-inset-bottom));
     display: grid;
     place-items: center;
@@ -95,7 +95,7 @@
     .StickerPackButton-count {
       position: absolute;
       top: -6px;
-      right: -6px;
+      inset-inline-end: -6px;
       min-width: 20px;
       height: 20px;
       padding: 0 5px;
@@ -129,7 +129,8 @@
   align-items: center;
   gap: 3px;
   height: 40px;
-  padding: 2px 8px 2px 3px;
+  padding-block: 2px;
+  padding-inline: 3px 8px;
   border: 1.5px solid var(--control-bg);
   border-radius: 20px;
   background: var(--body-bg);
@@ -144,7 +145,7 @@
   }
 
   &:not(:has(.StickerReaction-n)) {
-    padding-right: 3px;
+    padding-inline-end: 3px;
   }
 
   &:hover:not(:disabled) {
@@ -198,7 +199,7 @@
   display: inline-flex;
   width: 34px;
   height: 34px;
-  margin-right: -6px;
+  margin-inline-end: -6px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 0 0 2px var(--sb-r0), 0 2px 6px rgba(0, 0, 0, 0.18);
@@ -222,7 +223,7 @@
 .StickerShowcase--r3 { box-shadow: 0 0 0 2px var(--sb-r3), 0 0 12px var(--sb-r3); }
 
 .StickerShowcase-text {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   font-weight: 600;
   opacity: 0.9;
 }

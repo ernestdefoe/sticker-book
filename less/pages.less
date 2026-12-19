@@ -112,13 +112,14 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 18px 10px 10px;
+  padding-block: 10px;
+  padding-inline: 10px 18px;
   border: 0;
   border-radius: 16px;
   background: var(--body-bg);
   color: var(--text-color);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-  text-align: left;
+  text-align: start;
 
   &.is-ready {
     cursor: pointer;
@@ -172,7 +173,7 @@
 .StickerShelf-badge {
   position: absolute;
   top: -7px;
-  right: -9px;
+  inset-inline-end: -9px;
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
@@ -196,7 +197,7 @@
 
   summary {
     cursor: pointer;
-    text-align: right;
+    text-align: end;
   }
 
   ul {
@@ -210,7 +211,7 @@
   p {
     max-width: 240px;
     margin: 6px 0 0;
-    text-align: right;
+    text-align: end;
   }
 }
 
@@ -225,7 +226,7 @@
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 7px;
+    margin-inline-end: 7px;
     border-radius: 50%;
     background: var(--sb-rc, var(--sb-r0));
   }
@@ -388,9 +389,11 @@
 
   > span {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline: 0 auto;
     border-radius: 4px;
     background: linear-gradient(90deg, var(--primary-color), var(--sb-r2));
+    &:dir(rtl) { background: linear-gradient(270deg, var(--primary-color), var(--sb-r2)); } // fills from the reading start
     transition: width 0.6s ease;
   }
 }
@@ -505,7 +508,7 @@
 
 .StickerTile-count {
   position: absolute;
-  right: 6px;
+  inset-inline-end: 6px;
   bottom: 6px;
   padding: 1px 7px;
   border-radius: 10px;
@@ -706,8 +709,8 @@
 .StickerTrade-results {
   position: absolute;
   z-index: 5;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   margin: 4px 0 0;
   padding: 4px;
   border-radius: 10px;
@@ -725,7 +728,7 @@
     border-radius: 8px;
     background: none;
     color: var(--text-color);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
     &:hover {
@@ -818,7 +821,7 @@
 
 .StickerTrade-spare {
   position: absolute;
-  right: 3px;
+  inset-inline-end: 3px;
   bottom: 3px;
   padding: 0 5px;
   border-radius: 8px;
@@ -837,7 +840,7 @@
 .StickerTrade-need {
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   max-width: calc(100% - 6px);
   overflow: hidden;
   padding: 0 5px;
@@ -968,7 +971,7 @@
 }
 
 .StickerTrades-empty {
-  text-align: left;
+  text-align: start;
 }
 
 .StickerTradeRow {
@@ -1019,7 +1022,7 @@
 }
 
 .StickerTradeRow-status {
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 1px 9px;
   border-radius: 10px;
   background: var(--control-bg);
@@ -1101,7 +1104,7 @@
 
 .StickerMini-n {
   position: absolute;
-  right: -6px;
+  inset-inline-end: -6px;
   bottom: -6px;
   padding: 0 5px;
   border-radius: 8px;
@@ -1196,7 +1199,7 @@ body.StickerReveal-open {
   position: fixed;
   z-index: 2;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   top: calc(14px + env(safe-area-inset-top));
   width: 44px;
   height: 44px;
@@ -1316,8 +1319,8 @@ body.StickerReveal-open {
 .StickerPack-top,
 .StickerPack-body {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   transition: transform 0.42s cubic-bezier(0.3, 0.7, 0.4, 1), opacity 0.42s;
 }
 
@@ -1615,7 +1618,7 @@ body.StickerReveal-open {
 .StickerCard-dupe {
   position: absolute;
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
   padding: 2px 8px;
   border-radius: 8px;
   font-size: 11px;
@@ -1624,7 +1627,7 @@ body.StickerReveal-open {
 
   @media @phone {
     top: 5px;
-    left: 5px;
+    inset-inline-start: 5px;
     padding: 1px 5px;
     font-size: 9px;
   }

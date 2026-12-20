@@ -192,20 +192,26 @@ class StickerBookTest extends TestCase
     #[Test]
     public function completing_a_set_is_recorded_once(): void
     {
-        $this->give(2, 5, 1);
-        // Open packs until the snack set is complete (two commons, so quickly).
+        // Commons only, so only the snack set (two commons) can complete. 🚨 setting() only takes effect when
+        // the app boots, so these come before give(), whose db() boots it: after it, packs rolled the
+        // default odds and a lucky legendary now and then completed the woods set too (CI, 2026-12-20).
         $this->setting('ernestdefoe-sticker-book.odds_common', 100);
         foreach (['rare', 'epic', 'legendary'] as $r) {
             $this->setting("ernestdefoe-sticker-book.odds_$r", 0);
         }
         $this->setting('ernestdefoe-sticker-book.guarantee_rare', 0);
         $this->setting('ernestdefoe-sticker-book.pity', 0);
+        $this->give(2, 5, 1);
         $this->app()->getContainer()->make(Packs::class)->gift(2, 20);
 
         $completed = [];
+        $rarities = [];
         for ($i = 0; $i < 21 && $this->owns(2, 6) === 0; $i++) {
-            $completed = [...$completed, ...$this->api('POST', '/open', 2)[1]['completed']];
+            $body = $this->api('POST', '/open', 2)[1];
+            $completed = [...$completed, ...$body['completed']];
+            $rarities = [...$rarities, ...array_column($body['cards'], 'rarity')];
         }
+        $this->assertSame([0], array_values(array_unique($rarities)), 'the odds above are in force');
         $this->assertSame([['id' => 2, 'name' => 'Snacks']], $completed);
         $this->assertSame(1, $this->db()->table('sticker_completions')->where('user_id', 2)->count());
     }
@@ -457,12 +463,13 @@ class StickerBookTest extends TestCase
     #[Test]
     public function packs_opened_outside_a_window_never_hold_its_stickers(): void
     {
-        $this->db()->table('sticker_sets')->where('id', 2)->update(['available_until' => Carbon::now()->subDay()]);
+        // Settings before anything boots the app (db() does), or they never apply.
         $this->setting('ernestdefoe-sticker-book.odds_common', 100);
         foreach (['rare', 'epic', 'legendary'] as $r) {
             $this->setting("ernestdefoe-sticker-book.odds_$r", 0);
         }
         $this->setting('ernestdefoe-sticker-book.guarantee_rare', 0);
+        $this->db()->table('sticker_sets')->where('id', 2)->update(['available_until' => Carbon::now()->subDay()]);
         $this->app()->getContainer()->make(Packs::class)->gift(2, 3);
 
         for ($i = 0; $i < 4; $i++) {

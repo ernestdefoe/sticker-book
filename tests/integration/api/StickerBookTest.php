@@ -4,6 +4,7 @@ namespace ErnestDefoe\StickerBook\Tests\integration\api;
 
 use Carbon\Carbon;
 use ErnestDefoe\StickerBook\Catalog;
+use ErnestDefoe\StickerBook\Gdpr\StickerData;
 use ErnestDefoe\StickerBook\Listener\EarnPacks;
 use ErnestDefoe\StickerBook\Packs;
 use Flarum\Discussion\Discussion;
@@ -42,7 +43,7 @@ class StickerBookTest extends TestCase
                 ['id' => 1, 'name' => 'Woods', 'position' => 1, 'is_hidden' => 0, 'created_at' => $now, 'updated_at' => $now],
                 ['id' => 2, 'name' => 'Snacks', 'position' => 2, 'is_hidden' => 0, 'created_at' => $now, 'updated_at' => $now],
             ],
-            'stickers' => $stickers,
+            'sticker_book_stickers' => $stickers,
             Discussion::class => [
                 ['id' => 1, 'title' => 'Hello', 'created_at' => $now, 'user_id' => 2, 'first_post_id' => 1, 'comment_count' => 1, 'last_post_number' => 1],
             ],
@@ -409,11 +410,25 @@ class StickerBookTest extends TestCase
     }
 
     #[Test]
+    public function a_data_export_lists_the_members_stickers_by_name(): void
+    {
+        $this->extension('flarum-gdpr');
+        $this->app();
+        $this->give(2, 4, 2);
+
+        $export = $this->app()->getContainer()->make(StickerData::class, ['user' => User::query()->findOrFail(2), 'erasureRequest' => null])->export();
+        $rows = json_decode($export[0]['sticker-book/stickers.json'], true);
+
+        $this->assertCount(1, $rows['stickers']);
+        $this->assertSame(['Stag', 2], [$rows['stickers'][0]['name'], (int) $rows['stickers'][0]['count']]);
+    }
+
+    #[Test]
     public function index_names_are_prefixed_and_fit_with_a_long_prefix(): void
     {
         $schema = $this->db()->getSchemaBuilder();
         $prefix = $this->db()->getTablePrefix();
-        $tables = ['sticker_sets', 'stickers', 'sticker_collectors', 'sticker_owned', 'sticker_packs', 'sticker_trades', 'sticker_completions', 'sticker_reactions', 'sticker_like_credits'];
+        $tables = ['sticker_sets', 'sticker_book_stickers', 'sticker_collectors', 'sticker_owned', 'sticker_packs', 'sticker_trades', 'sticker_completions', 'sticker_reactions', 'sticker_like_credits'];
         $checked = 0;
         foreach ($tables as $table) {
             foreach ($schema->getIndexes($table) as $index) {

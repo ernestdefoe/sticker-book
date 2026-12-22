@@ -17,5 +17,5 @@ return Migration::createTable('sticker_owned', function (Blueprint $table) {
     $table->primary(['user_id', 'sticker_id']);
     $table->index(['sticker_id', 'count']);
     $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-    $table->foreign('sticker_id')->references('id')->on('stickers')->cascadeOnDelete();
+    $table->foreign('sticker_id')->references('id')->on('sticker_book_stickers')->cascadeOnDelete();
 });

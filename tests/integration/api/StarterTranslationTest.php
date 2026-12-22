@@ -31,7 +31,7 @@ class StarterTranslationTest extends TestCase
                 ['id' => 1, 'starter_key' => 'forest-friends', 'name' => 'Forest Friends', 'description' => 'Woodland pals who never miss a picnic.', 'position' => 1, 'is_hidden' => 0, 'created_at' => $now, 'updated_at' => $now],
                 ['id' => 2, 'starter_key' => null, 'name' => 'Our own', 'description' => null, 'position' => 2, 'is_hidden' => 0, 'created_at' => $now, 'updated_at' => $now],
             ],
-            'stickers' => [
+            'sticker_book_stickers' => [
                 ['id' => 1, 'set_id' => 1, 'starter_key' => 'forest-friends.fox', 'name' => 'Fox', 'rarity' => 0, 'position' => 0, 'image' => $image, 'created_at' => $now, 'updated_at' => $now],
                 ['id' => 2, 'set_id' => 1, 'starter_key' => 'forest-friends.owl', 'name' => 'Owl', 'rarity' => 0, 'position' => 1, 'image' => $image, 'created_at' => $now, 'updated_at' => $now],
                 ['id' => 3, 'set_id' => 2, 'starter_key' => null, 'name' => 'Mascot', 'rarity' => 0, 'position' => 0, 'image' => $image, 'created_at' => $now, 'updated_at' => $now],
@@ -87,7 +87,7 @@ class StarterTranslationTest extends TestCase
     public function an_untranslated_text_falls_back_to_english_and_no_key_reaches_the_page(): void
     {
         $db = $this->app()->getContainer()->make(ConnectionInterface::class);
-        $db->table('stickers')->where('id', 2)->update(['starter_key' => 'forest-friends.raccoon', 'name' => 'Raccoon']);
+        $db->table('sticker_book_stickers')->where('id', 2)->update(['starter_key' => 'forest-friends.raccoon', 'name' => 'Raccoon']);
 
         $body = json_encode($this->album());
         $this->assertStringContainsString('"Raccoon"', $body);
@@ -119,17 +119,17 @@ class StarterTranslationTest extends TestCase
     {
         $db = $this->app()->getContainer()->make(ConnectionInterface::class);
         $db->table('sticker_sets')->update(['starter_key' => null]);
-        $db->table('stickers')->update(['starter_key' => null]);
-        $db->table('stickers')->where('id', 2)->update(['name' => 'Wise owl']);
+        $db->table('sticker_book_stickers')->update(['starter_key' => null]);
+        $db->table('sticker_book_stickers')->where('id', 2)->update(['name' => 'Wise owl']);
 
         $migration = require __DIR__.'/../../../migrations/2026_11_25_000002_key_existing_starter_sets.php';
         $migration['up']($db->getSchemaBuilder());
 
         $this->assertSame('forest-friends', $db->table('sticker_sets')->where('id', 1)->value('starter_key'));
         $this->assertNull($db->table('sticker_sets')->where('id', 2)->value('starter_key'));
-        $this->assertSame('forest-friends.fox', $db->table('stickers')->where('id', 1)->value('starter_key'));
-        $this->assertNull($db->table('stickers')->where('id', 2)->value('starter_key'));
-        $this->assertNull($db->table('stickers')->where('id', 3)->value('starter_key'));
+        $this->assertSame('forest-friends.fox', $db->table('sticker_book_stickers')->where('id', 1)->value('starter_key'));
+        $this->assertNull($db->table('sticker_book_stickers')->where('id', 2)->value('starter_key'));
+        $this->assertNull($db->table('sticker_book_stickers')->where('id', 3)->value('starter_key'));
 
         $this->app()->getContainer()->make(Catalog::class)->forget();
         $this->assertSame(['Fuchs', 'Wise owl'], array_column($this->album()['sets'][0]['stickers'], 'name'));

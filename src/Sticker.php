@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Sticker extends AbstractModel
 {
-    protected $table = 'stickers';
+    protected $table = StickersTable::NAME;
 
     public $timestamps = true;
 

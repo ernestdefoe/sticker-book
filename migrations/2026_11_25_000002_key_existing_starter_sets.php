@@ -1,5 +1,6 @@
 <?php
 
+use ErnestDefoe\StickerBook\StickersTable;
 use Illuminate\Database\Schema\Builder;
 
 /*
@@ -73,14 +74,16 @@ return [
             }
             $db->table('sticker_sets')->where('id', $setId)->update(['starter_key' => $setKey]);
             foreach ($set['stickers'] as $stickerKey => $name) {
-                $db->table('stickers')->where('set_id', $setId)->whereNull('starter_key')->where('name', $name)
+                $db->table(StickersTable::NAME)->where('set_id', $setId)->whereNull('starter_key')->where('name', $name)
                     ->update(['starter_key' => $setKey.'.'.$stickerKey]);
             }
         }
     },
     'down' => function (Builder $schema) {
         $db = $schema->getConnection();
-        $db->table('stickers')->update(['starter_key' => null]);
+        if ($table = StickersTable::current($schema)) {
+            $db->table($table)->update(['starter_key' => null]);
+        }
         $db->table('sticker_sets')->update(['starter_key' => null]);
     },
 ];

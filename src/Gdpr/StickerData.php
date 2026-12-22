@@ -3,6 +3,7 @@
 namespace ErnestDefoe\StickerBook\Gdpr;
 
 use ErnestDefoe\StickerBook\Listener\ForgetDeletedUser;
+use ErnestDefoe\StickerBook\StickersTable;
 use Flarum\Gdpr\Data\Type;
 
 /** A member's export: their stickers, packs, sets completed, trades and reactions. Erasing removes them all. */
@@ -28,8 +29,8 @@ class StickerData extends Type
         $db = $this->user->getConnection();
         $id = $this->user->id;
         $rows = [
-            'stickers' => $db->table('sticker_owned')->join('stickers', 'stickers.id', '=', 'sticker_owned.sticker_id')
-                ->where('sticker_owned.user_id', $id)->get(['stickers.name', 'sticker_owned.count', 'sticker_owned.first_at'])->toArray(),
+            'stickers' => $db->table('sticker_owned')->join(StickersTable::NAME.' as s', 's.id', '=', 'sticker_owned.sticker_id')
+                ->where('sticker_owned.user_id', $id)->get(['s.name', 'sticker_owned.count', 'sticker_owned.first_at'])->toArray(),
             'packs' => $db->table('sticker_packs')->where('user_id', $id)->get(['source', 'contents', 'created_at', 'opened_at'])->toArray(),
             'sets_completed' => $db->table('sticker_completions')->where('user_id', $id)->get(['set_id', 'completed_at'])->toArray(),
             'trades' => $db->table('sticker_trades')->where('from_user_id', $id)->orWhere('to_user_id', $id)

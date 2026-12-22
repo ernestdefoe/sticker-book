@@ -14,5 +14,5 @@ return Migration::createTable('sticker_reactions', function (Blueprint $table) {
     $table->index('user_id');
     $table->foreign('post_id')->references('id')->on('posts')->cascadeOnDelete();
     $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-    $table->foreign('sticker_id')->references('id')->on('stickers')->cascadeOnDelete();
+    $table->foreign('sticker_id')->references('id')->on('sticker_book_stickers')->cascadeOnDelete();
 });

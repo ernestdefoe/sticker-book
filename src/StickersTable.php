@@ -19,7 +19,7 @@ final class StickersTable
     /** The table our stickers are in now, for a rollback on a forum the move never ran on. */
     public static function current(Builder $schema): ?string
     {
-        if ($schema->hasTable(self::NAME)) {
+        if ($schema->hasTable(self::NAME)) { // standards-ok: only migrations call this, never a request
             return self::NAME;
         }
 
@@ -29,7 +29,7 @@ final class StickersTable
     /** A rename keeps every row and id, and the foreign keys pointing at the table follow it. */
     public static function move(Builder $schema): void
     {
-        if ($schema->hasTable(self::NAME) || ! self::oldTableIsOurs($schema)) {
+        if ($schema->hasTable(self::NAME) || ! self::oldTableIsOurs($schema)) { // standards-ok: only migrations call this, never a request
             return;
         }
 
